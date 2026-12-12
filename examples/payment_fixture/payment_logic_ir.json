@@ -1,0 +1,14 @@
+{
+  "ir_version":"1.0",
+  "bounds":{"max_steps":100,"max_states":100,"max_int":10000,"max_list_len":30,"max_virtual_time_ms":1000},
+  "state_vars":{"capture_count":0,"status":"NEW","logical_key":"k","payload_hash":"amount:100"},
+  "commands":{"submit":{},"timeout":{},"retry":{},"reconcile":{}},
+  "transitions":{
+    "submit":[{"if":{"op":"eq","args":[{"state":"capture_count"},0]},"then":[{"set_state":{"capture_count":1,"status":"PENDING"}},{"emit_effect":{"kind":"capture","logical_key":{"state":"logical_key"},"payload":{"state":"payload_hash"},"status":"ACK"}}]}],
+    "timeout":[{"set_state":{"status":"UNKNOWN"}}],
+    "retry":[{"if":{"op":"eq","args":[{"state":"capture_count"},0]},"then":[{"set_state":{"capture_count":1}},{"emit_effect":{"kind":"capture","logical_key":{"state":"logical_key"},"payload":{"state":"payload_hash"},"status":"ACK"}}]}],
+    "reconcile":[{"if":{"op":"eq","args":[{"state":"capture_count"},1]},"then":[{"set_state":{"status":"SUCCEEDED"}}]}]
+  },
+  "invariants":[{"id":"PAY-R1","expr":{"op":"le","args":[{"state":"capture_count"},1]}}],
+  "observation_projection":{"tracked_effects":["capture","refund"],"stuttering_ignored_events":["poll"],"normalized_fields":[]}
+}
