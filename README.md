@@ -1,6 +1,10 @@
 # dev-verify-core
 
-[English](README.en.md)
+[![CI](https://github.com/ryu-daehyun82/dev-verify-core/actions/workflows/ci.yml/badge.svg)](https://github.com/ryu-daehyun82/dev-verify-core/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11+-blue.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+**한국어** | [English](README.en.md)
 
 개발 변경의 스냅샷, 요구사항, 동결 오라클, 검증 계획, 실행 증거와 승인을 연결하는
 로컬 Python 코어다. SQLite·콘텐츠 주소 저장소(CAS), Python AST 분석, 범위 제한 검색,
@@ -100,6 +104,15 @@ CLI principal과 HTTP 헤더 자체는 사용자 인증이 아니다. SQLite/CAS
 운영자를 방어하는 외부 신뢰 저장소도 아니다. 도구 탐지 성공은 실행 허가·서버 가동을 뜻하지 않는다.
 로컬 스텁과 모의 코딩 CLI 시험은 외부 제공자 연결·운영 배포·성능 측정 결과가 아니다.
 결제 데모는 예제가 포함된 소스 체크아웃의 편집 가능 설치를 기준으로 한다.
+
+## 관련 프로젝트
+
+| 저장소 | 설명 |
+|---|---|
+| [`dev-verify-cli`](https://github.com/ryu-daehyun82/dev-verify-cli) | Python 3.11 표준 라이브러리 기반 로컬 append-only 개발검증 CLI (별도 독립 패키지) |
+| [`aica-orchestrator`](https://github.com/ryu-daehyun82/aica-orchestrator) | 서명 허가·예산 예약·멱등 추론 기반 AI 실행 통제 및 하이브리드 라우팅 커널 |
+| [`llm-safety-guard`](https://github.com/ryu-daehyun82/llm-safety-guard) | 다층 LLM 방어 가드 · 불변 헌법 정책 엔진 · WriteGate · Context Trust Gate |
+| [`hallucination-cure`](https://github.com/ryu-daehyun82/hallucination-cure) | 근거 기반 3치(`TRUE` / `FALSE` / `UNKNOWN`) 환각 검증 게이트 |
 
 ## 라이선스
 
