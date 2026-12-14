@@ -1,6 +1,10 @@
 # dev-verify-core
 
-[한국어](README.md)
+[![CI](https://github.com/ryu-daehyun82/dev-verify-core/actions/workflows/ci.yml/badge.svg)](https://github.com/ryu-daehyun82/dev-verify-core/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11+-blue.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+[한국어](README.md) | **English**
 
 A local Python core connecting development snapshots, requirements, frozen oracle tests,
 verification plans, runtime evidence and approval. It provides SQLite and content-addressed
@@ -104,6 +108,15 @@ trust boundary. Tool availability does not prove permission or a running service
 Local payment stubs and mocked coding CLI tests do not establish external provider
 integration, production readiness or measured performance. The payment demo assumes
 an editable installation of the source checkout with its examples present.
+
+## Related Projects
+
+| Repository | Role |
+|---|---|
+| [`dev-verify-cli`](https://github.com/ryu-daehyun82/dev-verify-cli) | Standalone Python stdlib CLI binding candidates, frozen oracles and approvals in SQLite |
+| [`aica-orchestrator`](https://github.com/ryu-daehyun82/aica-orchestrator) | AI execution governance kernel with signed permits, bounded budgets and guarded runners |
+| [`llm-safety-guard`](https://github.com/ryu-daehyun82/llm-safety-guard) | Multi-layer LLM safety guards, constitution policy engine, WriteGate and Context Trust Gate |
+| [`hallucination-cure`](https://github.com/ryu-daehyun82/hallucination-cure) | Evidence-bound three-valued (`TRUE` / `FALSE` / `UNKNOWN`) verification gate |
 
 ## License
 
