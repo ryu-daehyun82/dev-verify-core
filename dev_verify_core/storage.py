@@ -21,6 +21,15 @@ class CoreStorageError(Exception):
         super().__init__(message or self.reason_code)
 
 
+class StorageIntegrityError(CoreStorageError, sqlite3.IntegrityError):
+    reason_code = "INTEGRITY_CONFLICT"
+    status_code = 409
+
+
+StorageConnection = sqlite3.Connection
+StorageRow = sqlite3.Row
+
+
 class IdempotencyConflictError(CoreStorageError):
     reason_code = "IDEMPOTENCY_CONFLICT"
 
@@ -83,6 +92,12 @@ class SingleWriterDB:
                 try:
                     yield active
                     active.execute(f"RELEASE SAVEPOINT {savepoint}")
+                except sqlite3.IntegrityError as exc:
+                    active.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                    active.execute(f"RELEASE SAVEPOINT {savepoint}")
+                    if isinstance(exc, StorageIntegrityError):
+                        raise
+                    raise StorageIntegrityError(str(exc)) from exc
                 except BaseException:
                     active.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
                     active.execute(f"RELEASE SAVEPOINT {savepoint}")
@@ -94,6 +109,11 @@ class SingleWriterDB:
                 conn.execute("BEGIN IMMEDIATE")
                 yield conn
                 conn.commit()
+            except sqlite3.IntegrityError as exc:
+                conn.rollback()
+                if isinstance(exc, StorageIntegrityError):
+                    raise
+                raise StorageIntegrityError(str(exc)) from exc
             except BaseException:
                 conn.rollback()
                 raise
@@ -108,6 +128,16 @@ class SingleWriterDB:
             yield conn
         finally:
             conn.close()
+
+    def checkpoint_truncate(self) -> None:
+        with self._lock:
+            if not self.db_path.exists():
+                return
+            conn = self._connect()
+            try:
+                conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            finally:
+                conn.close()
 
     def init_schema(self) -> None:
         with self._lock:

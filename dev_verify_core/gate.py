@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import sqlite3
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from uuid import uuid4
@@ -10,7 +9,7 @@ from .models import (AttemptExecution, AttemptQuality, GateDecisionModel, GateDe
                      JobState, ObligationModel, ObservationModel, RISK_ORDER,
                      RunManifestModel, StepDisposition, VerificationPlanModel)
 from .storage import (CasConflictError, CoreStorageError, EventLedger, IdempotencyConflictError,
-                      SingleWriterDB, StaleLeaseEpochError, _required_row)
+                      SingleWriterDB, StaleLeaseEpochError, StorageConnection, StorageRow, _required_row)
 
 
 class ApprovalInvalidError(CoreStorageError):
@@ -142,7 +141,7 @@ APPROVAL_BINDINGS = ("decision_id", "candidate_tree_hash", "verification_plan_ha
                      "evidence_set_hash", "policy_hash")
 
 
-def _current_hashes(conn: sqlite3.Connection, job_id: str) -> dict[str, Any]:
+def _current_hashes(conn: StorageConnection, job_id: str) -> dict[str, Any]:
     """The schema keeps current candidate hashes in the newest runtime manifest.
 
     Select by insertion order, not wall-clock precision, to distinguish manifests
@@ -177,7 +176,7 @@ def _current_hashes(conn: sqlite3.Connection, job_id: str) -> dict[str, Any]:
             "evidence_set_hash": decision["evidence_set_hash"], "policy_hash": plan["policy_hash"]}
 
 
-def _approval_matches(conn: sqlite3.Connection, approval: sqlite3.Row, supplied: dict) -> bool:
+def _approval_matches(conn: StorageConnection, approval: StorageRow, supplied: dict) -> bool:
     actual = _current_hashes(conn, approval["job_id"])
     valid = (approval["status"] == "VALID"
              and all(supplied.get(key) == approval[key] == actual.get(key) for key in APPROVAL_BINDINGS)
