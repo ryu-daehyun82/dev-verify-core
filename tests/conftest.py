@@ -46,4 +46,7 @@ def db(tmp_path):
                          "verification_plan_hash,oracle_hash,scenario_set_hash,toolchain_digest,env_digest,policy_hash,profile_revision) "
                          "VALUES (?,?,'RUNTIME',?,'tree','planhash','oraclehash','scenarios','tools','env','policy',1)",
                          ("manifest" + suffix, job, "snapshot" + suffix))
-    return db
+    try:
+        yield db
+    finally:
+        db.checkpoint_truncate()

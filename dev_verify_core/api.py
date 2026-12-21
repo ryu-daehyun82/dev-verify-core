@@ -4,7 +4,6 @@ Deploy behind a proxy that authenticates and replaces these headers. Repository
 content and request body actor/reviewer claims never create a Principal.
 """
 from __future__ import annotations
-import sqlite3
 from pathlib import Path
 from fastapi import Body, FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
@@ -86,7 +85,7 @@ def create_app(db_path: Path, cas_root: Path) -> FastAPI:
     def translate(exc):
         if isinstance(exc, PermissionError):
             return HTTPException(403, str(exc))
-        if isinstance(exc, (CoreStorageError, sqlite3.IntegrityError)):
+        if isinstance(exc, CoreStorageError):
             return HTTPException(getattr(exc, "status_code", 409), str(exc))
         if isinstance(exc, KeyError):
             return HTTPException(404, str(exc))
@@ -130,7 +129,7 @@ def create_app(db_path: Path, cas_root: Path) -> FastAPI:
                     service.ledger.append(project_id, None, "api_request", request_key, "API_RESPONSE", actor.principal_id,
                                           {"identity": identity, "response": response, "http_status": status})
                     return JSONResponse(response, status_code=status)
-            except (PermissionError, CoreStorageError, sqlite3.IntegrityError, ValueError, KeyError, OSError, ValidationError, PolicyViolation) as exc:
+            except (PermissionError, CoreStorageError, ValueError, KeyError, OSError, ValidationError, PolicyViolation) as exc:
                 raise translate(exc) from exc
         return write
 
